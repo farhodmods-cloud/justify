@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirzo Ulug'bek Quiz - Gamified</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 { color: #2c3e50; font-size: 1.5rem; }
+        .score-board {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .question {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: #34495e;
+            min-height: 3em;
+        }
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+        button {
+            padding: 12px;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: #3498db;
+            color: white;
+        }
+        .message {
+            margin-top: 1rem;
+            font-weight: bold;
+            min-height: 1.2em;
+        }
+        .error { color: #e74c3c; }
+        .success { color: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Mirzo Ulug'bek Quiz</h1>
+    <div class="score-board">Ball: <span id="score">0</span></div>
+    <div id="quiz-content">
+        <div class="question" id="question">Yuklanmoqda...</div>
+        <div class="options" id="options"></div>
+    </div>
+    <div class="message" id="message"></div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            q: "Mirzo Ulug'bek nechanchi yilda tavallud topgan?",
+            a: ["1394-yil", "1336-yil", "1405-yil", "1447-yil"],
+            correct: 0
+        },
+        {
+            q: "Ulug'bek Samarqandda qachon o'z rasadxonasini qurdirgan?",
+            a: ["1411-1412-yillar", "1424-1429-yillar", "1447-1449-yillar", "1409-1411-yillar"],
+            correct: 1
+        },
+        {
+            q: "Ulug'bekning eng mashhur astronomik asari qaysi?",
+            a: ["Temur tuzuklari", "Ziji jadidi Ko'ragoniy", "Boburnoma", "Siyosatnoma"],
+            correct: 1
+        },
+        {
+            q: "Mirzo Ulug'bek necha yoshida Movarounnahr hukmdori bo'ldi?",
+            a: ["15 yoshida", "20 yoshida", "25 yoshida", "12 yoshida"],
+            correct: 0
+        },
+        {
+            q: "Ulug'bek madrasasining peshtoqida qanday yozuv bitilgan?",
+            a: ["Bilim - najotdir", "Ilm izlamoq har bir musulmon uchun farzdir", "Kuch - adolatdadir", "Vatan sajdagoh kabi muqaddasdir"],
+            correct: 1
+        }
+    ];
+
+    let currentScore = 0;
+    let currentQuestionIndex = 0;
+
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const scoreEl = document.getElementById('score');
+    const messageEl = document.getElementById('message');
+
+    function loadQuestion() {
+        messageEl.textContent = "";
+        const currentData = quizData[currentQuestionIndex];
+        questionEl.textContent = currentData.q;
+        optionsEl.innerHTML = "";
+        
+        currentData.a.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.textContent = option;
+            btn.onclick = () => checkAnswer(index);
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(index) {
+        if (index === quizData[currentQuestionIndex].correct) {
+            currentScore++;
+            scoreEl.textContent = currentScore;
+            messageEl.className = "message success";
+            messageEl.textContent = "To'g'ri! +1 ball";
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    loadQuestion();
+                } else {
+                    questionEl.textContent = "G'alaba! Siz barcha savollarga javob berdingiz.";
+                    optionsEl.innerHTML = '<button onclick="resetQuiz()">Qaytadan boshlash</button>';
+                }
+            }, 1000);
+        } else {
+            messageEl.className = "message error";
+            messageEl.textContent = "Xato! Ballar nolga tushirildi.";
+            setTimeout(() => {
+                resetQuiz();
+            }, 1500);
+        }
+    }
+
+    function resetQuiz() {
+        currentScore = 0;
+        currentQuestionIndex = 0;
+        scoreEl.textContent = currentScore;
+        loadQuestion();
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
